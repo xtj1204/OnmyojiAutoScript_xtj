@@ -88,5 +88,95 @@
     "method": "Template matching",
     "threshold": 0.8,
     "description": "雷麒麟进入"
+  },
+  {
+    "itemName": "layer_01",
+    "imageName": "o_layer_01.png",
+    "roiFront": "135,113,49,26",
+    "roiBack": "115,85,110,625",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "层数兜底：壹层"
+  },
+  {
+    "itemName": "layer_02",
+    "imageName": "o_layer_02.png",
+    "roiFront": "139,217,46,26",
+    "roiBack": "115,85,110,625",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "层数兜底：贰层"
+  },
+  {
+    "itemName": "layer_03",
+    "imageName": "o_layer_03.png",
+    "roiFront": "135,320,50,26",
+    "roiBack": "115,85,110,625",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "层数兜底：叁层"
+  },
+  {
+    "itemName": "layer_04",
+    "imageName": "o_layer_04.png",
+    "roiFront": "133,424,52,26",
+    "roiBack": "115,85,110,625",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "层数兜底：肆层"
+  },
+  {
+    "itemName": "layer_05",
+    "imageName": "o_layer_05.png",
+    "roiFront": "133,528,52,25",
+    "roiBack": "115,85,110,625",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "层数兜底：伍层"
+  },
+  {
+    "itemName": "layer_06",
+    "imageName": "o_layer_06.png",
+    "roiFront": "134,222,52,26",
+    "roiBack": "115,85,110,625",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "层数兜底：陆层"
+  },
+  {
+    "itemName": "layer_07",
+    "imageName": "o_layer_07.png",
+    "roiFront": "135,326,50,25",
+    "roiBack": "115,85,110,625",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "层数兜底：柒层"
+  },
+  {
+    "itemName": "layer_08",
+    "imageName": "o_layer_08.png",
+    "roiFront": "136,429,49,26",
+    "roiBack": "115,85,110,625",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "层数兜底：捌层"
+  },
+  {
+    "itemName": "layer_09",
+    "imageName": "o_layer_09.png",
+    "roiFront": "133,533,52,24",
+    "roiBack": "115,85,110,625",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "层数兜底：玖层"
+  },
+  {
+    "itemName": "layer_10",
+    "imageName": "o_layer_10.png",
+    "roiFront": "133,636,52,25",
+    "roiBack": "115,85,110,625",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "层数兜底：拾层"
   }
 ]

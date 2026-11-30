@@ -113,11 +113,37 @@ class ScriptTask(GeneralBattle, GeneralInvite, GeneralBuff, GeneralRoom, GameUi,
         检查挑战的层数, 并选中挑战的层
         :return:
         """
+        # [AI-2026-11-30] OCR 单帧没命中目标层时，用图片模板兜底定位；都没命中再走原来的 list_find（滑动逻辑不变）
+        self.screenshot()
+        pos = self.L_LAYER_LIST.ocr_appear(self.device.image, layer)
+        if isinstance(pos, tuple) and pos[0] > 0:
+            self.device.click(x=pos[0], y=pos[1])
+            return True
+        layer_image = self._layer_image(layer)
+        if layer_image is not None and self.appear(layer_image):
+            x, y = layer_image.coord()
+            self.device.click(x=x, y=y)
+            return True
         pos = self.list_find(self.L_LAYER_LIST, layer)
         if pos:
             self.device.click(x=pos[0], y=pos[1])
             return True
         return False
+
+    def _layer_image(self, layer: str):
+        # [AI-2026-11-30] 层数文案 -> 图片模板，仅用于 check_layer 的 OCR 失败兜底
+        return {
+            '壹层': self.I_LAYER_01,
+            '贰层': self.I_LAYER_02,
+            '叁层': self.I_LAYER_03,
+            '肆层': self.I_LAYER_04,
+            '伍层': self.I_LAYER_05,
+            '陆层': self.I_LAYER_06,
+            '柒层': self.I_LAYER_07,
+            '捌层': self.I_LAYER_08,
+            '玖层': self.I_LAYER_09,
+            '拾层': self.I_LAYER_10,
+        }.get(layer)
 
     def run_leader(self):
         logger.info('Start run leader')

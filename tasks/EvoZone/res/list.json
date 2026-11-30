@@ -2,7 +2,7 @@
   "name": "layer_list",
   "direction": "vertical",
   "type": "ocr",
-  "roiBack": "130,124,64,581",
+  "roiBack": "130,100,64,605",
   "description": "这个是觉醒界面选择不同层数的",
   "list": [
     {

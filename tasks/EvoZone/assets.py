@@ -32,10 +32,23 @@ class EvoZoneAssets:
 	# 雷麒麟进入 
 	I_LIGHTNING_KIRIN = RuleImage(roi_front=(1051,111,139,252), roi_back=(1013,85,217,406), threshold=0.8, method="Template matching", file="./tasks/EvoZone/o/o_lightning_kirin.png")
 
+	# [AI-2026-11-30] 层数图片兜底：OCR 读不到目标层时用模板定位，仅 EvoZone 使用
+	I_LAYER_01 = RuleImage(roi_front=(135,113,49,26), roi_back=(115,85,110,625), threshold=0.8, method="Template matching", file="./tasks/EvoZone/o/o_layer_01.png")
+	I_LAYER_02 = RuleImage(roi_front=(139,217,46,26), roi_back=(115,85,110,625), threshold=0.8, method="Template matching", file="./tasks/EvoZone/o/o_layer_02.png")
+	I_LAYER_03 = RuleImage(roi_front=(135,320,50,26), roi_back=(115,85,110,625), threshold=0.8, method="Template matching", file="./tasks/EvoZone/o/o_layer_03.png")
+	I_LAYER_04 = RuleImage(roi_front=(133,424,52,26), roi_back=(115,85,110,625), threshold=0.8, method="Template matching", file="./tasks/EvoZone/o/o_layer_04.png")
+	I_LAYER_05 = RuleImage(roi_front=(133,528,52,25), roi_back=(115,85,110,625), threshold=0.8, method="Template matching", file="./tasks/EvoZone/o/o_layer_05.png")
+	I_LAYER_06 = RuleImage(roi_front=(134,222,52,26), roi_back=(115,85,110,625), threshold=0.8, method="Template matching", file="./tasks/EvoZone/o/o_layer_06.png")
+	I_LAYER_07 = RuleImage(roi_front=(135,326,50,25), roi_back=(115,85,110,625), threshold=0.8, method="Template matching", file="./tasks/EvoZone/o/o_layer_07.png")
+	I_LAYER_08 = RuleImage(roi_front=(136,429,49,26), roi_back=(115,85,110,625), threshold=0.8, method="Template matching", file="./tasks/EvoZone/o/o_layer_08.png")
+	I_LAYER_09 = RuleImage(roi_front=(133,533,52,24), roi_back=(115,85,110,625), threshold=0.8, method="Template matching", file="./tasks/EvoZone/o/o_layer_09.png")
+	I_LAYER_10 = RuleImage(roi_front=(133,636,52,25), roi_back=(115,85,110,625), threshold=0.8, method="Template matching", file="./tasks/EvoZone/o/o_layer_10.png")
+
 
 	# List Rule Assets
 	# 这个是觉醒界面选择不同层数的 
-	L_LAYER_LIST = RuleList(folder="./tasks/EvoZone/res", direction="vertical", mode="ocr", roi_back=(130,124,64,581), size=(64, 98), 
+	# [AI-2026-11-30] 上边界 124→100：原区域把首行「壹层」顶部切掉 10px（文字顶实测 y=114）
+	L_LAYER_LIST = RuleList(folder="./tasks/EvoZone/res", direction="vertical", mode="ocr", roi_back=(130,100,64,605), size=(64, 98), 
 					 array=["壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖", "拾"])
 
 
