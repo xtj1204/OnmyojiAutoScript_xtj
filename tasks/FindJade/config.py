@@ -172,18 +172,31 @@ class FindJade(ConfigBase):
             with FileLock(str(SHARED_INVITE_LOCK), timeout=2):
                 data = _read_shared()
                 now = datetime.now()
-                reserve = data.get('reserve') or {}
+                # [AI-2026-12-01] 占位按字段分开：普通勾协与现世勾协是两个不同的悬赏，
+                # 大号可以同时接，一类在邀不该把另一类挡住。旧格式（'by' 在顶层）直接丢弃。
+                reserves = data.get('reserve') or {}
+                if 'by' in reserves:
+                    reserves = {}
+                reserve = reserves.get(field) or {}
                 until = _parse_dt(reserve.get('until'))
                 if until and until > now:
                     return True, False, f"{reserve.get('by')} 正在邀请"
                 last = _parse_dt(data.get(field))
+                # [AI-2026-12-01] 首次勾选共享时文件为空：用本机同字段的记录补位，
+                # 否则刚勾上就会在本时间段重复邀一次。只在共享字段缺失时生效。
+                if last is None:
+                    local = getattr(info, field, None)
+                    if isinstance(local, datetime) and invite_slot_key(local) == invite_slot_key(now):
+                        data[field] = local.isoformat()
+                        _write_shared(data)
+                        return True, False, '本时间段已邀过'
                 if last and invite_slot_key(last) == invite_slot_key(now):
                     return True, False, '本时间段已邀过'
-                data['reserve'] = {
+                reserves[field] = {
                     'by': self._config_name,
-                    'field': field,
                     'until': (now + timedelta(seconds=SHARED_RESERVE_TTL)).isoformat(),
                 }
+                data['reserve'] = reserves
                 _write_shared(data)
                 return True, True, ''
         except Timeout:
@@ -198,7 +211,15 @@ class FindJade(ConfigBase):
             with FileLock(str(SHARED_INVITE_LOCK), timeout=2):
                 data = _read_shared()
                 data[field] = datetime.now().isoformat()
-                if (data.get('reserve') or {}).get('by') == self._config_name:
+                # [AI-2026-12-01] 只清自己这一类的占位，别把另一类的占位一起清掉
+                reserves = data.get('reserve') or {}
+                if 'by' in reserves:
+                    reserves = {}
+                if (reserves.get(field) or {}).get('by') == self._config_name:
+                    reserves.pop(field, None)
+                if reserves:
+                    data['reserve'] = reserves
+                else:
                     data.pop('reserve', None)
                 _write_shared(data)
         except Timeout:
@@ -212,9 +233,15 @@ class FindJade(ConfigBase):
         try:
             with FileLock(str(SHARED_INVITE_LOCK), timeout=2):
                 data = _read_shared()
-                reserve = data.get('reserve') or {}
-                if reserve.get('by') == self._config_name and reserve.get('field') == field:
-                    data.pop('reserve', None)
+                reserves = data.get('reserve') or {}
+                if 'by' in reserves:
+                    reserves = {}
+                if (reserves.get(field) or {}).get('by') == self._config_name:
+                    reserves.pop(field, None)
+                    if reserves:
+                        data['reserve'] = reserves
+                    else:
+                        data.pop('reserve', None)
                     _write_shared(data)
         except Timeout:
             pass
