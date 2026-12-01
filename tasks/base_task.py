@@ -6,6 +6,7 @@ from time import sleep, time
 
 import random
 from datetime import datetime, timedelta
+from pathlib import Path
 from module.atom.animate import RuleAnimate
 from module.atom.click import RuleClick
 from module.atom.gif import RuleGif
@@ -88,6 +89,14 @@ class BaseTask(GlobalGameAssets, CostumeBase):
                 if self.appear(self.I_G_JADE):
                     click_button = self.I_G_ACCEPT
                 else:
+                    # [AI-2026-12-01] 判定忽略时留档：jade 未命中可能是弹窗动画未完成导致的误判，与真非勾协无法从日志区分
+                    jade_score = self.I_G_JADE.match_result(self.device.image, frame_id=self.device.image_frame_id).get('score')
+                    accept_score = self.I_G_ACCEPT.match_result(self.device.image, frame_id=self.device.image_frame_id).get('score')
+                    dump_folder = Path('./log/invite_jade')
+                    dump_folder.mkdir(parents=True, exist_ok=True)
+                    dump_file = dump_folder / f'{datetime.now():%Y%m%d_%H%M%S_%f}.png'
+                    self.device.image_save(str(dump_file))
+                    logger.warning(f'Jade not matched: jade={jade_score}, accept={accept_score}, frame saved to {dump_file}')
                     click_button = self.I_G_IGNORE
             case FriendInvitation.JADE_AND_FOOD:
                 # 如果是接受勾协和粮协
