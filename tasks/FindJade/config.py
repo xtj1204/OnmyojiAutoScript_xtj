@@ -1,13 +1,58 @@
+import json
 from datetime import datetime, timedelta
+from pathlib import Path
 from typing import Any, Dict
 
-from pydantic import Field, BaseModel, model_validator, model_serializer, ValidationError
+from filelock import FileLock, Timeout
+from pydantic import Field, BaseModel, PrivateAttr, model_validator, model_serializer, ValidationError
 
 from deploy.logger import logger
 from tasks.Component.SwitchAccount.switch_account_config import AccountInfo
 from tasks.Component.config_base import ConfigBase, DateTime, dynamic_hide
 from tasks.Component.config_scheduler import Scheduler
 from tasks.WantedQuests.config import CooperationSelectMaskDescription, CooperationSelectMask, CooperationType
+
+# [AI-2026-12-01] 跨实例共享「大号本时间段是否已被邀过」，避免 oas2/oas3 重复邀请同一大号。
+# 只有 find_jade_config.share_invite 勾选时才读写；文件与各实例配置同目录。
+SHARED_INVITE_DIR = Path.cwd() / 'config'
+SHARED_INVITE_FILE = SHARED_INVITE_DIR / 'find_jade_shared.json'
+SHARED_INVITE_LOCK = SHARED_INVITE_DIR / 'find_jade_shared.lock'
+# 占位有效期：留足一次邀请（含 5 次重试）的时间，同时保证实例崩溃后不会把大号锁死
+SHARED_RESERVE_TTL = 300
+
+
+def invite_slot_key(dt: datetime) -> tuple:
+    """[AI-2026-12-01] 协作的两个时间段：05:00-18:00 白天段，18:00-次日05:00 夜间段。
+    凌晨 0-5 点归属前一天的夜间段，否则跨天会被误判成同一段。"""
+    if dt.hour < 5:
+        return dt.date() - timedelta(days=1), 1
+    return dt.date(), 0 if dt.hour < 18 else 1
+
+
+def _parse_dt(value):
+    try:
+        return datetime.fromisoformat(value) if value else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _read_shared() -> dict:
+    """[AI-2026-12-01] 读失败当作空：下次写入会重建文件，不能让一个坏文件把任务带崩。"""
+    try:
+        if not SHARED_INVITE_FILE.exists():
+            return {}
+        return json.loads(SHARED_INVITE_FILE.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        logger.warning('共享邀请文件读取失败，本轮按不共享处理: %s', SHARED_INVITE_FILE)
+        return {}
+
+
+def _write_shared(data: dict):
+    try:
+        SHARED_INVITE_DIR.mkdir(parents=True, exist_ok=True)
+        SHARED_INVITE_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
+    except OSError as e:
+        logger.warning('共享邀请文件写入失败: %s', e)
 
 
 class InviteHistoryItem(BaseModel):
@@ -85,9 +130,17 @@ class FindJadeConfig(ConfigBase, extra='allow'):
     # [AI-2026-11-15] 邀请成功后是否继续切小号。放在本组内而非 FindJade 顶层：
     # module/config/config_model.py 的 extract_groups 只支持顶层是模型或列表，标量会抛 KeyError。
     continue_after_invited: bool = Field(default=True, description='continue_after_invited_help')
+    # [AI-2026-12-01] 与其他实例（oas1/oas2/oas3）共用「大号本时间段是否已邀」的状态。
+    # 勾选才读写共享文件；不勾选完全走本机时间判断，行为与原来一致。
+    share_invite: bool = Field(default=False, description='share_invite_help')
 
 
 class FindJade(ConfigBase):
+    # [AI-2026-12-01] 当前实例名（oas1/oas2/oas3），写共享占位时用。PrivateAttr 不参与序列化。
+    _config_name: str = PrivateAttr(default='oas')
+    # [AI-2026-12-01] 最近一次 get_invite_name 被共享挡下的原因，供上层写进 invite_status
+    _last_skip_reason: str = PrivateAttr(default='')
+
     scheduler: Scheduler = Field(default_factory=Scheduler)
     find_jade_config: FindJadeConfig = Field(default_factory=FindJadeConfig)
     # [AI-2026-11-15] 执行完任务切回账号：角色名留空则不切回（沿用现有行为）。
@@ -98,8 +151,98 @@ class FindJade(ConfigBase):
     # 小号信息
     sup_account_list: list[JadeAccountInfo] = None
 
-    def get_invite_name(self, ctype: CooperationType, realworld: bool = False):
+    def _shared_enabled(self) -> bool:
+        # [AI-2026-12-01] 共享文件按类型存状态，只支持单个被邀请大号；多号时退回本机判断，
+        # 否则第一个大号占位后，第二个大号在同一时间段内永远轮不到。
+        if not self.find_jade_config.share_invite:
+            return False
+        return len(self.invite_info_list or []) <= 1
+
+    def _shared_claim(self, info: InviteInfo, ctype: CooperationType, realworld: bool = False):
+        """[AI-2026-12-01] 共享模式下判断本轮要不要邀。
+
+        返回 (shared, allow, reason)：
+        - shared=False：本机不参与共享（大号名没填），调用方退回本机时间判断
+        - allow=True：抢到占位，可以去邀请；False 时 reason 说明被谁挡下
+        """
+        if not ''.join((info.name or '').split()):
+            return False, False, '大号名为空'
+        field = InviteInfo._history_field(ctype, realworld)
+        try:
+            with FileLock(str(SHARED_INVITE_LOCK), timeout=2):
+                data = _read_shared()
+                now = datetime.now()
+                reserve = data.get('reserve') or {}
+                until = _parse_dt(reserve.get('until'))
+                if until and until > now:
+                    return True, False, f"{reserve.get('by')} 正在邀请"
+                last = _parse_dt(data.get(field))
+                if last and invite_slot_key(last) == invite_slot_key(now):
+                    return True, False, '本时间段已邀过'
+                data['reserve'] = {
+                    'by': self._config_name,
+                    'field': field,
+                    'until': (now + timedelta(seconds=SHARED_RESERVE_TTL)).isoformat(),
+                }
+                _write_shared(data)
+                return True, True, ''
+        except Timeout:
+            return True, False, '共享文件被占用'
+
+    def _shared_commit(self, ctype: CooperationType, realworld: bool = False):
+        """[AI-2026-12-01] 邀请成功：写入本时间段的时刻，并清掉自己占的位。"""
+        if not self._shared_enabled():
+            return
+        field = InviteInfo._history_field(ctype, realworld)
+        try:
+            with FileLock(str(SHARED_INVITE_LOCK), timeout=2):
+                data = _read_shared()
+                data[field] = datetime.now().isoformat()
+                if (data.get('reserve') or {}).get('by') == self._config_name:
+                    data.pop('reserve', None)
+                _write_shared(data)
+        except Timeout:
+            logger.warning('共享邀请文件被占用，邀请时间未能写入')
+
+    def _shared_release(self, ctype: CooperationType, realworld: bool = False):
+        """[AI-2026-12-01] 邀请失败：只清自己占的位，时间不动，让其他实例下一轮能接上。"""
+        if not self._shared_enabled():
+            return
+        field = InviteInfo._history_field(ctype, realworld)
+        try:
+            with FileLock(str(SHARED_INVITE_LOCK), timeout=2):
+                data = _read_shared()
+                reserve = data.get('reserve') or {}
+                if reserve.get('by') == self._config_name and reserve.get('field') == field:
+                    data.pop('reserve', None)
+                    _write_shared(data)
+        except Timeout:
+            pass
+
+    def release_shared(self, ctype: CooperationType, name: str, realworld: bool = False):
+        """供 WantedQuests 的失败回调调用。"""
         for info in self.invite_info_list:
+            if info.name != name:
+                continue
+            self._shared_release(ctype, realworld)
+            break
+
+    def get_invite_name(self, ctype: CooperationType, realworld: bool = False):
+        # [AI-2026-12-01] 共享跳过的原因要带到邀请状态里，不能只返回空串让上层猜
+        self._last_skip_reason = ''
+        for info in self.invite_info_list:
+            # 类型不在这个大号的勾选范围内
+            if not ctype & CooperationSelectMask[info.default_invite_type.value]:
+                continue
+            # [AI-2026-12-01] 勾了共享就先走共享判定；共享模式不再看本机时间，以共享文件为准
+            if self._shared_enabled():
+                shared, allow, reason = self._shared_claim(info, ctype, realworld)
+                if shared:
+                    if allow:
+                        return info.name
+                    logger.info('共享跳过 %s: %s', ctype, reason)
+                    self._last_skip_reason = reason
+                    continue
             if info.need_invite(ctype, realworld):
                 return info.name
         return ""
@@ -110,6 +253,8 @@ class FindJade(ConfigBase):
             if info.name != name:
                 continue
             info.update_invite_history(ctype, name, realworld)
+            # [AI-2026-12-01] 本机时间与共享文件一起落定
+            self._shared_commit(ctype, realworld)
 
     def update_account_login_history(self, account: AccountInfo):
         accountInfoList = self.sup_account_list

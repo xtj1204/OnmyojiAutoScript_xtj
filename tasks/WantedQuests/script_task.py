@@ -504,6 +504,8 @@ class ScriptTask(WQExplore, SecretScriptTask, WantedQuestsAssets):
         self.last_coop_types = []
         # [AI-2026-11-19] 面板上出现过的协作是否现世（与 last_coop_types 一一对应）
         self.last_coop_realworld = []
+        # [AI-2026-12-01] 本次跳过的原因（共享判定挡下时由 FindJade 给出）
+        self.last_invite_skip_reason = ''
         if not any(self.appear(button) for button in self.cooperation_buttons()):
             return False
 
@@ -538,7 +540,8 @@ class ScriptTask(WQExplore, SecretScriptTask, WantedQuestsAssets):
             if not name:
                 logger.info("cooperationType %s needs no invite, skipped", item['type'])
                 self.last_invite_results.append({'type': item['type'], 'name': '',
-                                                 'success': None, 'realworld': bool(item.get('realworld'))})
+                                                 'success': None, 'realworld': bool(item.get('realworld')),
+                                                 'reason': getattr(self, 'last_invite_skip_reason', '')})
                 continue
             logger.warning("find cooperationType %s ,start invite %s", item['type'], name)
             while index < 5:
@@ -563,6 +566,12 @@ class ScriptTask(WQExplore, SecretScriptTask, WantedQuestsAssets):
                     else:
                         logger.info("start trace_one")
                         self.trace_one(item['inviteBtn'])
+            else:
+                # [AI-2026-12-01] 失败时通知 FindJade 清掉共享占位，别的实例下一轮能接上。
+                # 用 getattr 保护：非 FindJade 调用方没有这个回调，等于空操作。
+                fail_callback = getattr(self, 'invite_fail_callback', None)
+                if fail_callback:
+                    fail_callback(item['type'], name, bool(item.get('realworld')))
             # [AI-2026-11-15] 记录本次结果（成功/失败），供 FindJade 使用
             self.last_invite_results.append({
                 'type': item['type'],

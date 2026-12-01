@@ -45,7 +45,7 @@ class ScriptTask(GameUi, FindJadeAssets):
         results = {}
         for item in (getattr(wq, 'last_invite_results', None) or []):
             try:
-                results[(int(item.get('type')), bool(item.get('realworld')))] = item.get('success')
+                results[(int(item.get('type')), bool(item.get('realworld')))] = item
             except (TypeError, ValueError):
                 continue
 
@@ -65,10 +65,13 @@ class ScriptTask(GameUi, FindJadeAssets):
         return '\n'.join(lines)
 
     @staticmethod
-    def _status_line(label: str, in_results: bool, success, seen: bool) -> str:
+    def _status_line(label: str, in_results: bool, item, seen: bool) -> str:
         if in_results:
+            success = (item or {}).get('success')
             if success is None:
-                return f'{label}：无需邀请'
+                # [AI-2026-12-01] 共享判定挡下时带上原因，例如「无需邀请（oas3 正在邀请）」
+                reason = (item or {}).get('reason') or ''
+                return f'{label}：无需邀请（{reason}）' if reason else f'{label}：无需邀请'
             return f'{label}：已邀请' if success else f'{label}：邀请失败'
         if seen:
             return f'{label}：未处理'
@@ -98,6 +101,8 @@ class ScriptTask(GameUi, FindJadeAssets):
 
     def run(self):
         self.fade_conf = self.config.find_jade
+        # [AI-2026-12-01] 共享邀请状态要知道是哪个实例写的占位
+        self.fade_conf._config_name = self.config.config_name
         switched = False
 
         for accountInfo in self.fade_conf.sup_account_list:
@@ -121,6 +126,8 @@ class ScriptTask(GameUi, FindJadeAssets):
             wq.fade_conf = self.fade_conf
             # [AI-2026-11-20] 邀请一结束就写状态：之后继续打悬赏怪失败也不会丢记录
             wq.invite_done_callback = lambda: self._persist_invite_status(wq, accountInfo)
+            # [AI-2026-12-01] 邀请失败时清掉共享占位，别的实例下一轮能接上
+            wq.invite_fail_callback = lambda t, n, rw: self.fade_conf.release_shared(t, n, rw)
 
             try:
                 # [AI-2026-11-10] 从 runhey 的 harvest() 精简而来（原逻辑挂在 Restart/login.py 的

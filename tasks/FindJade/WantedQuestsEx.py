@@ -8,7 +8,11 @@ def need_invite_vip(self):
 def get_invite_vip_name(self, ctype: CooperationType, realworld: bool = False):
     if not self.fade_conf:
         return ""
-    return self.fade_conf.get_invite_name(ctype, realworld)
+    # [AI-2026-12-01] 把共享跳过的原因带给上层，写进 invite_status
+    self.last_invite_skip_reason = ''
+    name = self.fade_conf.get_invite_name(ctype, realworld)
+    self.last_invite_skip_reason = getattr(self.fade_conf, '_last_skip_reason', '')
+    return name
 
 
 def next_run(self):
