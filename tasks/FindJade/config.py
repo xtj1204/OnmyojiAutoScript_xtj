@@ -222,6 +222,8 @@ class FindJade(ConfigBase):
                 else:
                     data.pop('reserve', None)
                 _write_shared(data)
+                # [AI-2026-12-02][DEBUG] 记录落定，供跑完核对共享文件是否按预期写入
+                logger.warning('[shared] %s commit %s', self._config_name, field)
         except Timeout:
             logger.warning('共享邀请文件被占用，邀请时间未能写入')
 
@@ -266,6 +268,8 @@ class FindJade(ConfigBase):
                 shared, allow, reason = self._shared_claim(info, ctype, realworld)
                 if shared:
                     if allow:
+                        # [AI-2026-12-02][DEBUG] 记录抢到占位的实例与类型，供跑完核对谁在邀请
+                        logger.warning('[shared] %s claim ok: type=%s realworld=%s', self._config_name, ctype, realworld)
                         return info.name
                     logger.info('共享跳过 %s: %s', ctype, reason)
                     self._last_skip_reason = reason

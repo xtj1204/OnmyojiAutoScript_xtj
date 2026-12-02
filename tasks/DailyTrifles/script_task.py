@@ -6,6 +6,7 @@ from time import sleep
 
 import difflib
 from datetime import time, datetime, timedelta
+from pathlib import Path
 from module.atom.click import RuleClick
 from module.atom.image import RuleImage
 from module.ocr.common import BoxedResult
@@ -14,7 +15,7 @@ from tasks.Component.config_base import Time
 from tasks.DailyTrifles.page import page_store_gift_room, page_friends_luck, page_guild_wish
 
 from tasks.GameUi.game_ui import GameUi
-from tasks.GameUi.page import page_main, page_summon, page_guild, page_mall, page_mall_recommend, page_friends, page_courtyard_affairs
+from tasks.GameUi.page import page_main, page_summon, page_guild, page_mall, page_mall_recommend, page_friends, page_courtyard_affairs, reward_random_click
 from tasks.DailyTrifles.config import DailyTriflesConfig
 from tasks.DailyTrifles.assets import DailyTriflesAssets
 from tasks.Component.Summon.summon import Summon
@@ -525,6 +526,34 @@ class ScriptTask(GameUi, Summon, DailyTriflesAssets):
             logger.info(f'Bought Sushi With {price} Jade; next price {next_price} Jade')
         self.config.daily_trifles.done_record.sushi_dt = datetime.now()
 
+    # [AI-2026-12-02][DEBUG] 观测「领取成功」面板：记录出现耗时、首帧截图、点击落点与关闭耗时。
+    # 本段只为收集数据，不加重试、不抛错；跑一轮后按日志决定正式改法。
+    def _debug_dismiss_courtyard_reward(self):
+        appear_timer = Timer(3).start()
+        while not appear_timer.reached():
+            self.screenshot()
+            if not self.appear(self.I_UI_REWARD, threshold=0.6):
+                continue
+            logger.warning('[DEBUG][courtyard] panel appeared after %.2fs', appear_timer.current())
+            folder = Path('./log/courtyard_reward')
+            folder.mkdir(parents=True, exist_ok=True)
+            self.device.image_save(str(folder / f'{datetime.now():%Y%m%d_%H%M%S_%f}.png'))
+            click = reward_random_click(self)
+            self.click(click, interval=0)
+            t0 = datetime.now()
+            for delay in (0.4, 0.9, 1.6):
+                while (datetime.now() - t0).total_seconds() < delay:
+                    sleep(0.05)
+                self.screenshot()
+                gone = not self.appear(self.I_UI_REWARD, threshold=0.6)
+                logger.warning('[DEBUG][courtyard] +%.1fs panel %s',
+                               (datetime.now() - t0).total_seconds(),
+                               'gone' if gone else 'still there')
+                if gone:
+                    return
+            return
+        logger.warning('[DEBUG][courtyard] panel not appeared within 3s')
+
     def run_courtyard_affairs(self):
         """庭院事务"""
         logger.hr('courtyard affairs', 2)
@@ -546,6 +575,8 @@ class ScriptTask(GameUi, Summon, DailyTriflesAssets):
             if self.appear_then_click(self.I_ENTER_DAILY, interval=1):
                 continue
         self.appear_then_click(self.I_ONE_COMPLETE, interval=1)
+        # [AI-2026-12-02][DEBUG] 观测奖励面板，跑一轮后按日志定正式改法
+        self._debug_dismiss_courtyard_reward()
         self.goto_page(page_main)
         self.config.daily_trifles.done_record.courtyard_affairs_dt = datetime.now()
 
