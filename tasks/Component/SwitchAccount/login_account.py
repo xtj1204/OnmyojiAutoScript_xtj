@@ -83,6 +83,23 @@ class LoginAccount(BaseTask, SwitchAccountAssets):
             return True
         return target in item and len(item) - len(target) <= 2
 
+    @staticmethod
+    def _list_overlap(prev, cur) -> bool:
+        """[AI-2026-12-08] 翻页体检：新屏里至少要有一条文字能在上一屏里找到，才算「接上了」。
+        时间文字（分钟前/小时前）每屏都有，必须排除，否则会永远判成有重叠、体检失效。
+        只认 3 个字以上的文本（服务器名、御坂00xx 这类），2 字角色名漏掉不影响判定。
+        返回 False 表示这一滑跨过了整屏（跳行）或页面被重排，调用方应停止扫描。
+        """
+        skip = ('分钟前', '小时前', '秒前', '天前', '刚刚')
+        prev = [x for x in prev if len(x) >= 3 and x not in skip]
+        for item in cur:
+            if len(item) < 3 or item in skip:
+                continue
+            for old in prev:
+                if item == old or item in old or old in item:
+                    return True
+        return False
+
     @classmethod
     def _locate_by_svr(cls, names, boxes, character_name: str, svr_name: str):
         """[AI-2026-11-10] 同名角色跨服时只按名字会点到第一个（实测两个号都叫 Yuu），
@@ -122,6 +139,8 @@ class LoginAccount(BaseTask, SwitchAccountAssets):
 
         self.O_SA_SELECT_SVR_CHARACTER_LIST.keyword = characterName
         lastCharacterNameList = []
+        same_count = 0
+        swipe_count = 0
         while 1:
             self.screenshot()
             ocrRes = self.O_SA_SELECT_SVR_CHARACTER_LIST.detect_and_ocr(self.device.image)
@@ -170,15 +189,41 @@ class LoginAccount(BaseTask, SwitchAccountAssets):
                 self.device.sleep(1.5)
                 logger.info("character %s found,and clicked svr icon", characterName)
                 return True
+            # [AI-2026-12-08] 到底判定：要连续两屏完全相同才算到底。单次手势没被识别时
+            # 画面也不会变，原来判一次就 break，会把后面的角色当成"不存在"漏掉。
             if lastCharacterNameList == characterNameList:
+                same_count += 1
+                if same_count >= 2:
+                    break
+            else:
+                same_count = 0
+            # [AI-2026-12-08] 翻页体检：新屏和上一屏对不上，说明这一滑跨过了整屏（跳行）
+            # 或页面被重排，再往下扫只会带着缺口自欺欺人，直接停下交给"没找到"处理。
+            if lastCharacterNameList and not self._list_overlap(lastCharacterNameList, characterNameList):
+                logger.warning('角色列表翻页无重叠,判定滑过头,停止扫描')
+                break
+            if swipe_count >= 12:
+                logger.warning('角色列表已滑 %d 次仍未找到 %s,停止扫描', swipe_count, characterName)
                 break
             logger.info(f'{characterName} not found,start swipe')
             lastCharacterNameList = characterNameList
-            self.swipe(self.S_SA_ACCOUNT_LIST_UP)
+            # [AI-2026-12-08] 小步长滑动（约 1 行）：原 S_SA_ACCOUNT_LIST_UP 一次滚 5 行会整行跳过目标
+            self.swipe(self.S_SA_CHARACTER_LIST_UP)
+            swipe_count += 1
             # 等待滑动动画完成
-            time.sleep(1.5)
+            time.sleep(1.2)
 
-        self.click(self.C_SA_LOGIN_FORM_CANCEL_SVR_SELECT, 1.5)
+        # [AI-2026-12-08] 找不到就点右上角 X 关掉「选择区域」页再返回 False：
+        # 老坐标 (50,70,60,360) 在新版全屏页上是背景、点了没反应，页面留在那儿会让后续切号
+        # 被判成 Unknown Page。关页后由调用方跳过这个号（FindJade/TicketShop/FriendBattle 都是 continue）。
+        # 用 OCR「已有角色」判断页面是否还在——I_SA_CHECK_SELECT_SVR_2 那张图在新版页面上位置偏了 17px，
+        # 限定 ROI 内只有 0.36，判不出来。先点一次再校验，OCR 失灵时最多少点，不会误判成已关。
+        self.click(self.C_SA_CLOSE_SELECT_SVR_PAGE, 1.5)
+        for _ in range(2):
+            self.screenshot()
+            if not self.ocr_appear(self.O_SA_CHECK_SELECT_SVR):
+                break
+            self.click(self.C_SA_CLOSE_SELECT_SVR_PAGE, 1.5)
         return False
 
     def jump2SelectAccount(self):
@@ -345,10 +390,12 @@ class LoginAccount(BaseTask, SwitchAccountAssets):
             continue
 
         # 切换角色失败 /未找到该角色
-        # 尝试使用 选择服务器方式
-        if isAccountLogon and not isCharacterSelected and accountInfo.svr is not None and accountInfo.svr != "":
-            logger.info("try to find character with svrName %s", accountInfo.svr)
-            isCharacterSelected = self.switch_svr(accountInfo.svr)
+        # [AI-2026-12-08] 删掉「按服务器名兜底」的 switch_svr 调用：它等的是老版选服面板的
+        # I_SA_CHECK_SELECT_SVR_1，新版全屏「选择区域」页上永远匹配不到（实测最高 0.789 < 0.8），
+        # 于是每 1.8 秒点一次「切换服务器」，点到第 10 次触发 GameTooManyClickError 重启游戏。
+        # oas3 12-08 18:13~18:17 连挂 4 次、重启额度用满、脚本直接退出，就是走的这条路。
+        # 它想做的「按服务器名定位」在 switch_character 的 _locate_by_svr 里已经做过，不再重复。
+        # 现在找不到就直接返回 False，由调用方跳过这个号。
         if isAccountLogon and isCharacterSelected:
             # 成功登录账号 找到角色
             # self.ui_click_until_disappear(self.C_SA_LOGIN_FORM_ENTER_GAME_BTN, stop=self.I_CHECK_LOGIN_FORM)

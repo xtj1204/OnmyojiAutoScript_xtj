@@ -26,6 +26,10 @@ class SwitchAccountAssets:
 	C_SA_LOGIN_FORM_CHARACTER_AREA = RuleClick(roi_front=(260,450,760,160), roi_back=(260,450,760,160), name="sa_login_form_character_area")
 	# 登录界面-选择服务器-点击关闭选择服务器界面的空白区域 
 	C_SA_LOGIN_FORM_CANCEL_SVR_SELECT = RuleClick(roi_front=(50,70,60,360), roi_back=(50,70,60,360), name="sa_login_form_cancel_svr_select")
+	# 登录界面-选择区域(全屏角色列表)-右上角 X 关闭按钮
+	# [AI-2026-12-08] 新版「选择区域」改成了全屏页，上面那个空白区域落在背景上关不掉页面。
+	# X 实测有效范围 x 1052~1156 / y 66~158，这里取中心区留 20~26px 余量；四角+中心各点 3 轮共 15 次全部关闭成功。
+	C_SA_CLOSE_SELECT_SVR_PAGE = RuleClick(roi_front=(1078,85,55,48), roi_back=(1078,85,55,48), name="sa_close_select_svr_page")
 	# 登录界面-用户中心-右上角关闭按钮 
 	C_SA_LOGIN_FORM_USER_CENTER_CLOSE_BTN = RuleClick(roi_front=(1055,120,20,20), roi_back=(1055,120,20,20), name="sa_login_form_user_center_close_btn")
 	# 登录界面-账号选择界面-右上角关闭按钮 
@@ -93,5 +97,11 @@ class SwitchAccountAssets:
 	S_SA_SVR_SWIPE_LEFT = RuleSwipe(roi_front=(730,460,30,21), roi_back=(470,410,26,21), mode="default", name="sa_svr_swipe_left")
 	# 登录界面 账号列表的手指向上滑动 
 	S_SA_ACCOUNT_LIST_UP = RuleSwipe(roi_front=(600,520,30,20), roi_back=(750,270,30,20), mode="default", name="sa_account_list_up")
+	# 登录界面-选择区域(全屏角色列表) 手指向上滑动-小步长
+	# [AI-2026-12-08] 上面那个 S_SA_ACCOUNT_LIST_UP 一次拖 250px，游戏带惯性实测滚约 5 行，
+	# 而一屏只显示 4 行，会把目标那一整行跳过去（oas3 12-08 18:13 起连挂 4 次即此原因）。
+	# 本常量 dy≈60~100，实测一次滚 135~170px（约 1 行），相邻两屏至少重叠 3 行。仅角色列表使用，
+	# 选账号下拉仍旧用 S_SA_ACCOUNT_LIST_UP，不受影响。
+	S_SA_CHARACTER_LIST_UP = RuleSwipe(roi_front=(620,510,20,20), roi_back=(700,430,20,20), mode="default", name="sa_character_list_up")
 
 
