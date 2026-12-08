@@ -15,7 +15,9 @@ from tasks.WantedQuests.config import CooperationSelectMaskDescription, Cooperat
 # [AI-2026-12-01] 跨实例共享「大号本时间段是否已被邀过」，避免 oas2/oas3 重复邀请同一大号。
 # 只有 find_jade_config.share_invite 勾选时才读写；文件与各实例配置同目录。
 SHARED_INVITE_DIR = Path.cwd() / 'config'
-SHARED_INVITE_FILE = SHARED_INVITE_DIR / 'find_jade_shared.json'
+# [AI-2026-12-03] 后缀必须是 .state：OASX 用 config/*.json 扫描实例列表，
+# 用 .json 会被当成第 4 个实例显示成黑屏。内容仍是 json，读写逻辑不变。
+SHARED_INVITE_FILE = SHARED_INVITE_DIR / 'find_jade_shared.state'
 SHARED_INVITE_LOCK = SHARED_INVITE_DIR / 'find_jade_shared.lock'
 # 占位有效期：留足一次邀请（含 5 次重试）的时间，同时保证实例崩溃后不会把大号锁死
 SHARED_RESERVE_TTL = 300

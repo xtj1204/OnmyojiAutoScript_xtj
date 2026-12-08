@@ -9,6 +9,8 @@ config/*.json
 config/tmp*
 !config/template*.json
 config/*.crt
+# [AI-2026-12-03] FindJade 跨实例共享邀请状态（非实例配置，不进仓库）
+config/*.state
 *.pyw
 dev_tools/debug_tools
 .idea
