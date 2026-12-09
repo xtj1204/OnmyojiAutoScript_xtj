@@ -59,6 +59,10 @@ class ExplorationAssets:
 	C_CLICK_MAIN_TITLE = RuleClick(roi_front=(1070,174,77,28), roi_back=(1070,174,77,28), name="click_main_title")
 	# 点击玩法tab
 	C_CLICK_PALY_TITLE = RuleClick(roi_front=(1178,172,77,28), roi_back=(1178,172,77,28), name="click_paly_title")
+	# 离开主线关卡确认框上的「取消」按钮
+	# [AI-2026-12-09] 与 I_E_LEAVE_CHALLENGE_TITLE 配套：结算随机点击误触左下角妖气后弹出该框，
+	# 弹窗为居中固定位置，点取消即可退回关卡场景继续。
+	C_E_LEAVE_CHALLENGE_CANCEL = RuleClick(roi_front=(437,407,179,65), roi_back=(437,407,179,65), name="e_leave_challenge_cancel")
 
 
 	# Image Rule Assets
@@ -124,6 +128,10 @@ class ExplorationAssets:
 	I_CHECK_MAIN_TITLE = RuleImage(roi_front=(1150,457,32,32), roi_back=(1069,222,113,336), threshold=0.85, method="Template matching", file="./tasks/Exploration/res/res_check_main_title.png")
 	# 玩法tab中“御魂” 
 	I_CHECK_PLAY_TITLE = RuleImage(roi_front=(1073,214,40,32), roi_back=(1065,210,190,316), threshold=0.85, method="Template matching", file="./tasks/Exploration/res/res_check_play_title.png")
+	# 离开主线关卡并前往挑战 确认框的标题文字
+	# [AI-2026-12-09] 结算随机点击会穿透到场景，误触左下角妖气后弹出此框；框为模态会吞掉所有点击，
+	# 导致 page_exp_main 无限循环（12-09 卡死 56 分钟）。实测本图在弹窗上 1.0000，其余 77 张截屏最高 0.36。
+	I_E_LEAVE_CHALLENGE_TITLE = RuleImage(roi_front=(450,296,380,46), roi_back=(440,286,400,66), threshold=0.8, method="Template matching", file="./tasks/Exploration/res/res_e_leave_challenge_title.png")
 
 
 	# Long Click Rule Assets

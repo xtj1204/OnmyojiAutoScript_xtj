@@ -26,5 +26,12 @@
     "roiBack": "1178,172,77,28",
     "profile": "Default",
     "description": "点击玩法tab"
+  },
+  {
+    "itemName": "e_leave_challenge_cancel",
+    "roiFront": "437,407,179,65",
+    "roiBack": "437,407,179,65",
+    "profile": "Default",
+    "description": "确认框上的取消按钮"
   }
 ]

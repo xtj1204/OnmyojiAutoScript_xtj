@@ -308,5 +308,15 @@
     "threshold": 0.85,
     "profile": "Default",
     "description": "玩法tab中“御魂”"
+  },
+  {
+    "itemName": "e_leave_challenge_title",
+    "imageName": "res_e_leave_challenge_title.png",
+    "roiFront": "450,296,380,46",
+    "roiBack": "440,286,400,66",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "Default",
+    "description": "离开主线关卡并前往挑战确认框的标题"
   }
 ]

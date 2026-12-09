@@ -88,6 +88,12 @@ class ScriptTask(BaseExploration):
         return False
 
     def run_on_exp_main(self):
+        # [AI-2026-12-09] 结算随机点击会穿透到场景，误触左下角「妖气」后弹出
+        # 「是否离开主线关卡并前往挑战？」确认框。该框是模态的，会吞掉包括左上角返回在内的所有点击，
+        # 而左下角设置/自动轮换并未被遮挡，页面判定始终是 page_exp_main，于是右滑→到头→点返回无出口地循环
+        # （12-09 卡死 56 分钟、817 次返回）。出现即点取消退回场景，本帧结束，下一帧走正常流程。
+        if self.appear_then_click(self.I_E_LEAVE_CHALLENGE_TITLE, self.C_E_LEAVE_CHALLENGE_CANCEL, interval=1):
+            return
         if self.pre_page and self.pre_page != pages.page_exp_main:
             # 防止因延迟过大, 一直在主界面和奖励页面切换导致too many click
             self.device.click_record_clear()
