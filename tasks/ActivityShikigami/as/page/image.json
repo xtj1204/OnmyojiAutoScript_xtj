@@ -2,7 +2,7 @@
   {
     "itemName": "main_goto_act",
     "imageName": "as_main_goto_act.png",
-    "roiFront": "1185,457,43,43",
+    "roiFront": "1170,368,52,64",
     "roiBack": "1164,134,83,393",
     "method": "Template matching",
     "threshold": 0.8,
@@ -20,8 +20,8 @@
   {
     "itemName": "check_battle_main",
     "imageName": "as_check_battle_main.png",
-    "roiFront": "151,18,132,40",
-    "roiBack": "140,5,156,58",
+    "roiFront": "294,282,34,66",
+    "roiBack": "250,250,90,100",
     "method": "Template matching",
     "threshold": 0.8,
     "description": "活动主界面标志"

@@ -32,7 +32,7 @@
   {
     "itemName": "climb_mode_ap",
     "imageName": "as_climb_mode_ap.png",
-    "roiFront": "151,18,132,40",
+    "roiFront": "152,17,128,36",
     "roiBack": "140,5,156,58",
     "method": "Template matching",
     "threshold": 0.8,
@@ -92,7 +92,7 @@
   {
     "itemName": "act_fire",
     "imageName": "as_act_fire.png",
-    "roiFront": "1131,601,91,40",
+    "roiFront": "1124,586,112,58",
     "roiBack": "1100,550,160,140",
     "method": "Template matching",
     "threshold": 0.8,
