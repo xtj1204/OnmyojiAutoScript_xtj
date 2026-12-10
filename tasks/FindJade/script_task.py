@@ -106,6 +106,15 @@ class ScriptTask(GameUi, FindJadeAssets):
         switched = False
 
         for accountInfo in self.fade_conf.sup_account_list:
+            # [AI-2026-12-10] reload（next_run→task_delay，或外部改动）会替换 config.model，
+            # 而本 for 的迭代器在循环开始时已绑定到旧列表，后续 accountInfo 仍指向旧对象。
+            # 这里按 character+svr 回查当前 model：让「更新时间」和「邀请状态」落在同一个对象上，
+            # 否则状态会随旧对象一起丢失。正常路径（未 reload）回查到的是同一个对象，无副作用。
+            accountInfo = next(
+                (info for info in self.fade_conf.sup_account_list
+                 if info.character == accountInfo.character and info.svr == accountInfo.svr),
+                accountInfo
+            )
             logger.info("start %s-%s ", accountInfo.character, accountInfo.svr)
             if not self.is_need_login(accountInfo):
                 logger.warning("%s Skipped last Login Time:%s", accountInfo.character, accountInfo.last_complete_time)
@@ -151,6 +160,13 @@ class ScriptTask(GameUi, FindJadeAssets):
             except Exception as e:
                 logger.error(e)
                 self.next_run("FindJade", success=False)
+                # [AI-2026-12-10] next_run → task_delay 会 Config.reload() 替换 model 对象，
+                # 而 run() 开头缓存的 fade_conf 仍指向旧 model，之后 update_account_login_history
+                # 写的是孤儿对象、save_config 写的是新 model，导致剩余小号的更新时间全部丢失，
+                # 配置看起来「只执行了一个小号」。这里重绑缓存，让后续记录落到当前 model 上。
+                self.fade_conf = self.config.find_jade
+                if 'wq' in locals():
+                    wq.fade_conf = self.fade_conf
 
             # [AI-2026-11-15] 未勾选「邀请成功后继续切换小号」时，受邀成功就停止切号
             if invited and not self.fade_conf.find_jade_config.continue_after_invited:
