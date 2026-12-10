@@ -1,6 +1,7 @@
 
 from collections import deque
 from datetime import datetime
+from pathlib import Path
 import time
 
 # Patch pkg_resources before importing adbutils and uiautomator2
@@ -188,6 +189,14 @@ class Device(Platform, Screenshot, Control, AppControl):
 
         logger.warning('Wait too long')
         logger.warning(f'Waiting for {self.detect_record}')
+        # [AI-2026-12-10] 取证：卡死瞬间落一帧现场图，用于定位卡住时的画面内容。
+        # 仅收集证据、不影响后续抛错；定位完成后撤销本段。
+        try:
+            folder = Path('./log/stuck')
+            folder.mkdir(parents=True, exist_ok=True)
+            self.image_save(str(folder / f'{datetime.now():%Y%m%d_%H%M%S_%f}.png'))
+        except Exception as err:
+            logger.warning(f'stuck screenshot failed: {err}')
         self.stuck_record_clear()
 
         if self.app_is_running():
