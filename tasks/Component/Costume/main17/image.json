@@ -52,5 +52,15 @@
     "method": "Template matching",
     "threshold": 0.8,
     "description": "庭院事务入口"
+  },
+  {
+    "itemName": "wq_done_17",
+    "imageName": "main17_wq_done_17.png",
+    "roiFront": "215,353,44,44",
+    "roiBack": "27,93,693,488",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "Default",
+    "description": "悬赏封印已完成(金色✓)"
   }
 ]

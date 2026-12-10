@@ -140,6 +140,11 @@ class CostumeAssets:
 	I_PET_HOUSE_17 = RuleImage(roi_front=(1246,414,28,39), roi_back=(1093,357,187,164), threshold=0.8, method="Template matching", file="./tasks/Component/Costume/main17/main17_pet_house_17.png")
 	# 庭院事务入口
 	I_ENTER_COURTYARD_AFFAIRS_17 = RuleImage(roi_front=(478,451,25,30), roi_back=(398,391,185,150), threshold=0.8, method="Template matching", file="./tasks/Component/Costume/main17/main17_enter_courtyard_affairs_17.png")
+	# [AI-2026-12-10] 17 皮肤悬赏已完成（金色✓）。原全局 I_WQ_DONE 为旧版渲染，实机 0.4045 不命中，
+	# 导致 pre_work_cooperation_only 四出口全堵、60s 后 GameStuckError（oas3 慕容鑫鑫 19:53 卡死）。
+	# 本条目被 main_costume_model[COSTUME_MAIN_17] 的 'I_WQ_DONE': 'I_WQ_DONE_17' 自动拾取替换，
+	# 无需改逻辑。实机复测：✓ 1.000 命中 / 封 0.299 不中 / 13皮肤封 0.327 不中。
+	I_WQ_DONE_17 = RuleImage(roi_front=(215,353,44,44), roi_back=(27,93,693,488), threshold=0.8, method="Template matching", file="./tasks/Component/Costume/main17/main17_wq_done_17.png")
 
 
 	# Image Rule Assets
