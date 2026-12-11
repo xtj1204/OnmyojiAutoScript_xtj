@@ -126,8 +126,17 @@ class LoginAccount(BaseTask, SwitchAccountAssets):
         @rtype:
         """
         logger.info("start switch_character")
-        # 改成对比是否出现 已有角色 
-        self.ui_click(self.C_SA_LOGIN_FORM_SWITCH_SVR_BTN, self.O_SA_CHECK_SELECT_SVR)
+        # [AI-2026-12-12] 点「切换服务器」进选择区域页。原 ui_click 仅以 OCR「已有角色」全等作 stop，
+        # OCR 漏字/按钮未渲染/点击未生效时会无限连点直至触发 GameTooManyClickError（12-11 09:56 事故点）。
+        # 改为三保险：OCR「已有角色」 或 模板标志1(未选中态) 或 标志2(选中态) 任一命中即停。
+        # 此步只判「是否进入选择区域页」，无需区分按钮选中/未选中，标志1/2 任一命中均代表已进入。
+        while 1:
+            self.screenshot()
+            if (self.appear(self.O_SA_CHECK_SELECT_SVR)
+                    or self.appear(self.I_SA_CHECK_SELECT_SVR_1)
+                    or self.appear(self.I_SA_CHECK_SELECT_SVR_2)):
+                break
+            self.click(self.C_SA_LOGIN_FORM_SWITCH_SVR_BTN, interval=1)
         # 展开底部角色列表,显示角色所属服务器
         self.screenshot()
         while (not self.appear(self.I_SA_CHECK_SELECT_SVR_2)) and self.appear(self.I_SA_CHECK_SELECT_SVR_1):
@@ -331,9 +340,12 @@ class LoginAccount(BaseTask, SwitchAccountAssets):
         self.O_SA_LOGIN_FORM_USER_CENTER_ACCOUNT.keyword = accountInfo.account
         while 1:
             self.screenshot()
-            # 处于 选择服务器界面 直接点击空白区域退出该界面 进入切换账号流程
+            # [AI-2026-12-11] 处于 选择服务器界面，点右上角 X 关闭全屏选择区域页。
+            # 判定素材不变：标志1(未选中态,实测0.979)/标志2(选中态,实测0.939)各自都能命中「已有角色」按钮。
+            # 关闭动作由点左侧空白 (50,70,60,360) 改为点右上角 X (C_SA_CLOSE_SELECT_SVR_PAGE)，
+            # 老空白坐标在新版全屏页上是背景、关不掉，会反复命中再点、触发连点保护。
             if self.appear(self.I_SA_CHECK_SELECT_SVR_1) or self.appear(self.I_SA_CHECK_SELECT_SVR_2):
-                self.click(self.C_SA_LOGIN_FORM_CANCEL_SVR_SELECT)
+                self.click(self.C_SA_CLOSE_SELECT_SVR_PAGE)
                 continue
 
             # 处于选择 苹果安卓界面

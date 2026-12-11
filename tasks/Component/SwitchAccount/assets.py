@@ -66,9 +66,12 @@ class SwitchAccountAssets:
 	# 登录界面-选择手机类型为android 
 	I_SA_LOGIN_FORM_ANDROID = RuleImage(roi_front=(671,353,100,100), roi_back=(670,352,100,100), threshold=0.8, method="Template matching", file="./tasks/Component/SwitchAccount/res/res_sa_login_form_android.png")
 	# 判断是否在 选择服务器 界面的标志物 角色的服务器图标还未显示时 
-	I_SA_CHECK_SELECT_SVR_1 = RuleImage(roi_front=(213,133,181,60), roi_back=(210,128,185,68), threshold=0.8, method="Template matching", file="./tasks/Component/SwitchAccount/res/res_sa_check_select_svr_1.png")
+	# [AI-2026-12-12] roi_back 左边界原为 210/207，比按钮真实左边界(196/192)偏右约15px，
+	# 切掉按钮左侧导致模板匹配不完整、分数掉到 0.55/0.36(<0.8)，标志判定恒不命中。
+	# 按实测按钮外框(标志1: x196-377 y133-193 / 标志2: x192-376 y131-195)左移并留余量。
+	I_SA_CHECK_SELECT_SVR_1 = RuleImage(roi_front=(196,133,181,60), roi_back=(190,128,195,70), threshold=0.8, method="Template matching", file="./tasks/Component/SwitchAccount/res/res_sa_check_select_svr_1.png")
 	# 判断是否在 选择服务器 界面的标志物 角色的服务器图标已经显示时 
-	I_SA_CHECK_SELECT_SVR_2 = RuleImage(roi_front=(209,131,184,64), roi_back=(207,127,187,70), threshold=0.8, method="Template matching", file="./tasks/Component/SwitchAccount/res/res_sa_check_select_svr_2.png")
+	I_SA_CHECK_SELECT_SVR_2 = RuleImage(roi_front=(192,131,184,64), roi_back=(186,126,198,74), threshold=0.8, method="Template matching", file="./tasks/Component/SwitchAccount/res/res_sa_check_select_svr_2.png")
 
 
 	# Ocr Rule Assets
