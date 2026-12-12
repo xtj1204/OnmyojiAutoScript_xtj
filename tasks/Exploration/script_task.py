@@ -106,6 +106,9 @@ class ScriptTask(BaseExploration):
                 logger.info('Friend disappeared, quit')
                 self.quit_exp_main()
                 return
+        if self.switch_auto_challenge():
+            # [AI-2026-12-13] 误触开启的自动挑战已点掉，本帧结束，下一帧走正常流程
+            return
         if self.switch_rotate() or self.user_status == UserStatus.MEMBER:
             return
         fire_button = self.get_fire_button()

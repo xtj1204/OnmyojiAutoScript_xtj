@@ -337,6 +337,25 @@ class BaseExploration(GameUi, GeneralBattle, GeneralRoom, GeneralInvite, Replace
                     return True
         return False
 
+    def switch_auto_challenge(self) -> bool:
+        """误触开启的「自动挑战」则点一下关掉，并复核是否真的关闭。True(执行了关闭)/False
+
+        [AI-2026-12-13] 结算随机点击（C_SAFE_RANDOM_CLICK_AREA_EXP）有 1% 概率点出多边形，
+        穿透到探索待机界面误触右下角「自动挑战」。开启后按钮转为白色漩涡并持续消耗樱饼
+        重复打怪，长时间占用任务，严重时配合残留进度弹出「N/M 进度恢复」框卡死。
+        出现白色漩涡即判定误触开启，点一下关闭；点完必须复核到灰色漩涡(OFF)才算真关闭。
+        """
+        clicked = self.appear_then_click(self.I_E_AUTO_CHALLENGE_ON, interval=0.8)
+        if not clicked:
+            return False
+        logger.warning('Auto challenge was unexpectedly ON, clicked to switch OFF')
+        self.screenshot()
+        if self.appear(self.I_E_AUTO_CHALLENGE_OFF):
+            logger.info('Auto challenge switched OFF, confirmed by OFF asset')
+        else:
+            logger.warning('Switch auto challenge NOT confirmed: OFF state not detected after click')
+        return True
+
     def arrive_end(self) -> bool:
         """是否到达探索的最后方, 需要先调用截图(滑动超过6次直接判定已经到达底部)"""
         if self.device.click_record.count(self.S_SWIPE_BACKGROUND_RIGHT.name) >= 6:

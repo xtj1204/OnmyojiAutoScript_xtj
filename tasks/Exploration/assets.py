@@ -74,6 +74,12 @@ class ExplorationAssets:
 	I_E_AUTO_ROTATE_ON = RuleImage(roi_front=(104,649,153,44), roi_back=(104,649,153,44), threshold=0.9, method="Template matching", file="./tasks/Exploration/res/res_e_auto_rotate_on.png")
 	# 自动轮换关闭 
 	I_E_AUTO_ROTATE_OFF = RuleImage(roi_front=(108,650,150,46), roi_back=(108,650,150,46), threshold=0.85, method="Template matching", file="./tasks/Exploration/res/res_e_auto_rotate_off.png")
+	# [AI-2026-12-13] 自动挑战开启态（蓝底白色漩涡）。结算随机点击 C_SAFE_RANDOM_CLICK_AREA_EXP
+	# 有 1% 概率点出多边形，穿透到待机界面误触右下角「自动挑战」，会持续消耗樱饼重复打怪。
+	# 实测分离度：开启态本素材分 0.927~1.000，关闭态 0.778~0.832，阈值 0.9 无交叉。
+	I_E_AUTO_CHALLENGE_ON = RuleImage(roi_front=(1039,639,150,58), roi_back=(1039,639,150,58), threshold=0.9, method="Template matching", file="./tasks/Exploration/res/res_e_auto_challenge_on.png")
+	# 自动挑战关闭态（漩涡为灰色）。用于点击后复核是否真的关闭：实测关闭态 0.944~1.000。
+	I_E_AUTO_CHALLENGE_OFF = RuleImage(roi_front=(1039,639,150,58), roi_back=(1039,639,150,58), threshold=0.85, method="Template matching", file="./tasks/Exploration/res/res_e_auto_challenge_off.png")
 	# 成功打开设置 
 	I_E_OPEN_SETTINGS = RuleImage(roi_front=(466,110,170,50), roi_back=(466,110,170,50), threshold=0.8, method="Template matching", file="./tasks/Exploration/res/res_e_open_settings.png")
 	# 选择式神稀有度 
