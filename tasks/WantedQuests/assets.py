@@ -124,7 +124,11 @@ class WantedQuestsAssets:
 	# 勾号 
 	# [AI-2026-11-15] 悬赏入口「有已完成未领奖」时变成金色对勾，旧 37x39 模板在新 UI 只到 0.56，
 	# pre_work 循环点不到入口 -> 60s 后 GameStuckError。按实机 (162,177,53,56) 重裁，自匹配 1.000
-	I_WQ_DONE = RuleImage(roi_front=(162,177,53,56), roi_back=(25,147,652,461), threshold=0.8, method="Template matching", file="./tasks/WantedQuests/wq/wq_wq_done.png")
+	# [AI-2026-12-13] 11-15 的修法把外围光晕/背景一起存进 53x56 整图，换庭院皮肤即失效：
+	# 云景阆苑 0.6626、新版皮肤 0.3938，均低于 0.8，18:25/18:27 两次复发同款卡死（重启 3/3）。
+	# 改为只取对勾核心 18x18（避开光晕与背景）：跨皮肤 0.9317、同皮肤连续 5 帧 0.9856~0.9989，
+	# 全图无其它 >0.9 命中（次高 0.64），换皮肤不必再重裁。
+	I_WQ_DONE = RuleImage(roi_front=(219,278,18,18), roi_back=(25,147,652,461), threshold=0.8, method="Template matching", file="./tasks/WantedQuests/wq/wq_wq_done.png")
 	# 一键追踪 
 	I_TRACE_ENABLE = RuleImage(roi_front=(1140,600,100,94), roi_back=(1132,592,116,110), threshold=0.8, method="Template matching", file="./tasks/WantedQuests/wq/wq_trace_enable.png")
 	# 取消追踪 
