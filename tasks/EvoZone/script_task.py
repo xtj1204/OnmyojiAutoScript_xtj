@@ -16,6 +16,7 @@ from tasks.GameUi.matcher import any_of
 from tasks.GameUi.page import page_main, page_awake_zones, page_shikigami_records
 from tasks.EvoZone.assets import EvoZoneAssets
 from tasks.EvoZone.config import EvoZone, UserStatus, KirinType
+from module.atom.ocr import RuleOcr
 from module.logger import logger
 from module.exception import TaskEnd
 
@@ -119,6 +120,9 @@ class ScriptTask(GeneralBattle, GeneralInvite, GeneralBuff, GeneralRoom, GameUi,
         if isinstance(pos, tuple) and pos[0] > 0:
             self.device.click(x=pos[0], y=pos[1])
             return True
+        # [AI-2026-12-18] 临时诊断：选层 OCR 完全读不到任何层数时留现场（截图 + 原始 OCR 文本），定位后删除
+        if pos == 2 or (isinstance(pos, tuple) and pos[0] <= 0):
+            self._diag_layer_miss(layer)
         layer_image = self._layer_image(layer)
         if layer_image is not None and self.appear(layer_image):
             x, y = layer_image.coord()
@@ -129,6 +133,19 @@ class ScriptTask(GeneralBattle, GeneralInvite, GeneralBuff, GeneralRoom, GameUi,
             self.device.click(x=pos[0], y=pos[1])
             return True
         return False
+
+    def _diag_layer_miss(self, layer: str):
+        # [AI-2026-12-18] 临时诊断（定位后删除）：选层 OCR 完全读不到层数时，
+        # 保存当前画面到 log/screenshots/ 并打印 OCR 原始文本，用于确认是界面不对还是文本识别失败。
+        try:
+            saved = self.device.save_screenshot(genre='evozone_diag', interval=1)
+            ocr = RuleOcr(roi=tuple(self.L_LAYER_LIST.roi_back), area=(0, 0, 10, 10),
+                          mode="Full", method="Default", keyword="", name="diag_layer_list")
+            boxes = ocr.detect_and_ocr(self.device.image)
+            logger.warning('[diag] layer miss target=%s screenshot_saved=%s raw_ocr=%s',
+                           layer, saved, [(b.ocr_text, round(b.score, 2)) for b in boxes])
+        except Exception as e:
+            logger.warning('[diag] layer miss diag failed: %s', e)
 
     def _layer_image(self, layer: str):
         # [AI-2026-11-30] 层数文案 -> 图片模板，仅用于 check_layer 的 OCR 失败兜底

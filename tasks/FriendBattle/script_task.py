@@ -68,6 +68,11 @@ class ScriptTask(GameUi):
                 raise
             except Exception as e:
                 logger.error('好友协战：%s-%s 执行异常 %s', info.character, info.svr, e)
+                # [AI-2026-12-18] 临时诊断（定位后删除）：异常退出时保存当时画面到 log/screenshots/
+                try:
+                    self.device.save_screenshot(genre='evozone_diag_fail', interval=0.5)
+                except Exception:
+                    pass
                 all_success = False
                 continue
 
