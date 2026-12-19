@@ -79,7 +79,7 @@ class ActivityShikigamiAssets:
 
 
 	# Image Rule Assets
-	# 进入古迹演武（体力）
+	# 进入体力爬塔（本期标题「罪狱试炼」，旧名古迹演武）
 	I_TO_BATTLE_MAIN = RuleImage(roi_front=(245,512,58,82), roi_back=(225,480,110,130), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/climb/as_to_battle_main.png")
 	# 进入神晖垂世（首领）
 	I_TO_BATTLE_BOSS = RuleImage(roi_front=(1058,294,108,34), roi_back=(1030,265,173,98), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/climb/as_to_battle_boss.png")
@@ -110,11 +110,19 @@ class ActivityShikigamiAssets:
 
 	# Image Rule Assets
 	# 上锁图标 
-	I_FG_LOCK = RuleImage(roi_front=(896,654,27,28), roi_back=(884,642,52,48), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/as_lock.png")
+	# [AI-2026-12-13] 换期后锁图标图案未变、仅位置从 (896,654) 移到 (885,611)，旧 roi 搜索框
+	# 完全没覆盖到新位置（y 起 642 > 611）。挪开搜索框后旧图仍 0.9462，故连素材一起按新位置重抠。
+	I_FG_LOCK = RuleImage(roi_front=(885,611,27,28), roi_back=(875,600,55,50), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/as_lock.png")
 	# 阵容未锁定 
-	I_FG_UNLOCK = RuleImage(roi_front=(896,654,27,28), roi_back=(884,642,52,48), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/as_unlock.png")
-	# 磐长故地挑战页标志
-	I_FG_CLIMB_MODE_PASS = RuleImage(roi_front=(151,18,132,40), roi_back=(140,5,156,58), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/as_climb_mode_pass.png")
+	# [AI-2026-12-13] 换期后未锁定态改为金色菱形锁孔（旧图是紫色侧翼），旧素材 0.4865。
+	# 按实机未锁定画面 (880,605,34,38) 重抠：未锁定态 1.0000、已锁定态 0.4968；
+	# 反向 as_lock 在未锁定态仅 0.2915，两态完全互斥，不会误判。
+	I_FG_UNLOCK = RuleImage(roi_front=(880,605,34,38), roi_back=(875,600,55,50), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/as_unlock.png")
+	# 门票挑战页标题（本期由「磐长故地」改为「精英战斗」）
+	# [AI-2026-12-13] 换期后整条门票爬塔链路素材全部失效：旧「磐长故地」标题仅 0.1683，
+	# pre_work/goto_page 识别不到挑战页。按实机 (68,52,242,62) 重抠「精英战斗」标题，
+	# 自匹配 1.000、在主页/地图上仅 0.27~0.28。
+	I_FG_CLIMB_MODE_PASS = RuleImage(roi_front=(68,52,242,62), roi_back=(55,40,270,80), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/as_climb_mode_pass.png")
 	# 体力爬塔标志 
 	I_FG_CLIMB_MODE_AP = RuleImage(roi_front=(1093,542,22,25), roi_back=(1055,495,202,219), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/as_climb_mode_ap.png")
 	# 百体爬塔标志 
@@ -124,7 +132,11 @@ class ActivityShikigamiAssets:
 	# 体力阵容已锁定 
 	I_FG_AP_LOCK = RuleImage(roi_front=(779,648,31,30), roi_back=(686,610,313,92), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/as_ap_lock.png")
 	# 活动挑战按钮 
-	I_FG_ACT_FIRE = RuleImage(roi_front=(1133,591,91,40), roi_back=(1100,550,160,140), threshold=0.8, method="Template matching", profile="More", file="./tasks/ActivityShikigami/as/fakegod/as_act_fire.png")
+	# 挑战按钮
+	# [AI-2026-12-13] 新版为菱形框内更大的「挑战 ×1」，旧 91x40 字形已不适用（仅 0.0704）。
+	# 点不到挑战按钮会让 _enter_fakegod_battle 的 click_times 永不递增而死循环。按实机
+	# (1105,545,120,72) 重抠，自匹配 1.000。含固定「×1」标识（本活动每次固定消耗 1 张门票）。
+	I_FG_ACT_FIRE = RuleImage(roi_front=(1105,545,120,72), roi_back=(1090,530,150,110), threshold=0.8, method="Template matching", profile="More", file="./tasks/ActivityShikigami/as/fakegod/as_act_fire.png")
 
 
 	# Ocr Rule Assets
@@ -145,15 +157,23 @@ class ActivityShikigamiAssets:
 	I_FG_MAIN_GOTO_ACT = RuleImage(roi_front=(1188,304,35,28), roi_back=(1164,134,83,393), threshold=0.7, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/as_main_goto_act.png")
 	# 跳过按钮 
 	I_FG_SKIP_BUTTON = RuleImage(roi_front=(1159,37,51,22), roi_back=(1141,27,86,43), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/as_skip_button.png")
-	# 进入磐长故地地图
-	I_FG_TO_BATTLE_MAIN = RuleImage(roi_front=(814,459,108,30), roi_back=(784,435,167,80), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/as_to_battle_main.png")
+	# 活动主页进入门票爬塔（本期入口为「牌中幻境·探索」竖排卡牌）
+	# [AI-2026-12-13] 换期后主页入口从右下「进入磐长故地」变成左侧「牌中幻境」竖排文字，
+	# 旧素材仅 0.1429。按实机 (242,196,50,170) 重抠竖排四字（不含「探索」标签，标签在其右侧
+	# x315 以外），自匹配 1.000、在地图/挑战页上仅 0.32~0.33。注意「牌中幻境」是本期活动名，
+	# 下期换名需重新替换本素材。
+	I_FG_TO_BATTLE_MAIN = RuleImage(roi_front=(242,196,50,170), roi_back=(225,180,85,205), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/as_to_battle_main.png")
 	# 进入首领战 
 	I_FG_TO_BATTLE_BOSS = RuleImage(roi_front=(935,250,35,123), roi_back=(876,165,234,327), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/as_to_battle_boss.png")
 	# 首领界面标志 
 	I_FG_CHECK_BATTLE_BOSS = RuleImage(roi_front=(151,18,129,46), roi_back=(141,0,151,85), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/as_check_battle_boss.png")
 	# 进入式神录 
-	I_FG_BATTLE_MAIN_TO_RECORDS = RuleImage(roi_front=(1015,560,39,42), roi_back=(674,539,439,157), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/as_battle_main_to_records.png")
-	# 磐长故地地图标志
+	# 从挑战页进入式神录（换御魂）
+	# [AI-2026-12-13] 图标图案未变、位置由 (1015,560) 移到 (1006,528)，旧 roi_back 下边界
+	# y539 已够不到新位置顶部。按新位置重抠并把搜索框收到局部。旧图在新位置 0.8786，
+	# 重抠后自匹配 1.000。
+	I_FG_BATTLE_MAIN_TO_RECORDS = RuleImage(roi_front=(1006,528,39,42), roi_back=(985,510,100,90), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/as_battle_main_to_records.png")
+	# 旧地图标志（本期地图改为「第N层」格子图，此素材已弃用，改由 I_FG_AS_TO_PASS 识别）
 	I_FG_AS_CHECK_MAIN_2 = RuleImage(roi_front=(591,2,139,40), roi_back=(573,0,175,60), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/as_as_check_main_2.png")
 	# 打开暗黑地图 
 	I_FG_AS_OPEN_EYE = RuleImage(roi_front=(1198,300,60,54), roi_back=(1146,253,134,217), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/as_as_open_eye.png")
@@ -161,13 +181,17 @@ class ActivityShikigamiAssets:
 	I_FG_AS_LOCATE = RuleImage(roi_front=(1212,394,34,36), roi_back=(1146,253,134,217), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/as_as_locate.png")
 	# 暗黑地图标志 
 	I_FG_AS_CLOSE_EYE = RuleImage(roi_front=(1197,297,63,57), roi_back=(1146,253,134,217), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/as_as_close_eye.png")
-	# 地图据点的战斗文字（避开头像及光效）
-	I_FG_AS_TO_PASS = RuleImage(roi_front=(665,415,15,32), roi_back=(0,60,1150,600), threshold=0.78, method="Multi-scale template matching", file="./tasks/ActivityShikigami/as/fakegod/as_as_to_pass.png")
+	# 地图上的门票爬塔入口行（本期为「探索 牌中幻境 >」，同时用作地图页识别）
+	# [AI-2026-12-13] 换期后地图由据点式改为「第N层」格子图，旧据点文字素材仅 0.4797。
+	# 本素材只取「探索 牌中幻境 >」这一行，**不含下方「剩余挑战次数:68次」**（次数会变，
+	# 含进来票数一变就失配）。因位置固定，改回普通 Template matching 并把 roi_back 从
+	# 全域 1150x600 收到局部，避免多尺度搜索的全图开销。自匹配 1.000、在主页/挑战页 0.31~0.34。
+	I_FG_AS_TO_PASS = RuleImage(roi_front=(30,116,238,30), roi_back=(5,95,320,55), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/as_as_to_pass.png")
 	# 进入体力爬塔 
 	I_FG_TO_BATTLE_AP = RuleImage(roi_front=(825,321,39,139), roi_back=(720,255,238,269), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/as_to_battle_ap.png")
-	# 磐长故地左侧进入古迹演武（体力）
+	# 地图左侧进入体力爬塔（本期标题「罪狱试炼」，旧名古迹演武）
 	I_FG_MAP_TO_AP = RuleImage(roi_front=(74,149,95,30), roi_back=(65,140,220,50), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/fg_map_to_ap.png")
-	# 磐长故地左侧进入刹那试炼（百体）
+	# 地图左侧进入百体爬塔（刹那试炼）
 	I_FG_MAP_TO_AP100 = RuleImage(roi_front=(74,244,95,30), roi_back=(65,235,220,50), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/fakegod/fg_map_to_ap100.png")
 
 

@@ -2,8 +2,8 @@
   {
     "itemName": "fg_lock",
     "imageName": "as_lock.png",
-    "roiFront": "896,654,27,28",
-    "roiBack": "884,642,52,48",
+    "roiFront": "885,611,27,28",
+    "roiBack": "875,600,55,50",
     "method": "Template matching",
     "threshold": 0.8,
     "description": "上锁图标"
@@ -11,20 +11,20 @@
   {
     "itemName": "fg_unlock",
     "imageName": "as_unlock.png",
-    "roiFront": "896,654,27,28",
-    "roiBack": "884,642,52,48",
+    "roiFront": "880,605,34,38",
+    "roiBack": "875,600,55,50",
     "method": "Template matching",
     "threshold": 0.8,
-    "description": "阵容未锁定"
+    "description": "阵容未锁定（本期金色锁孔）"
   },
   {
     "itemName": "fg_climb_mode_pass",
     "imageName": "as_climb_mode_pass.png",
-    "roiFront": "151,18,132,40",
-    "roiBack": "140,5,156,58",
+    "roiFront": "68,52,242,62",
+    "roiBack": "55,40,270,80",
     "method": "Template matching",
     "threshold": 0.8,
-    "description": "磐长故地挑战页标志"
+    "description": "门票挑战页「精英战斗」标题（本期）"
   },
   {
     "itemName": "fg_climb_mode_ap",
@@ -65,8 +65,8 @@
   {
     "itemName": "fg_act_fire",
     "imageName": "as_act_fire.png",
-    "roiFront": "1133,591,91,40",
-    "roiBack": "1100,550,160,140",
+    "roiFront": "1105,545,120,72",
+    "roiBack": "1090,530,150,110",
     "method": "Template matching",
     "threshold": 0.8,
     "profile": "More",

@@ -65,7 +65,9 @@ class BaseAct(GameUi, GeneralBattle, SwitchSoul, BaseActivity, ActivityShikigami
 
     def _exit_matcher(self):
         if self.current_action_type == 'fakegod':
-            return pages.any_of(self.I_FG_ACT_FIRE, self.I_FG_AS_CHECK_MAIN_2)
+            # [AI-2026-12-13] 地图标志换期失效，改用「探索 牌中幻境」入口行，与页面识别同一素材，
+            # 保证战斗结束后回到地图或挑战页都能被 _exit_matcher 认出。
+            return pages.any_of(self.I_FG_ACT_FIRE, self.I_FG_AS_TO_PASS)
         if self.current_action_type == 'boss':
             return self.I_CLIMB_MODE_BOSS
         if self.current_action_type == 'ap100':

@@ -15,7 +15,9 @@ class NormalClimbAct:
     """执行体力、首领和百体挑战。"""
 
     CLIMB_OCR_REDIRECT_AFTER_CORRECTIONS = 5
-    CURRENT_CLIMB_NAMES = {'ap': '古迹演武', 'boss': '神晖垂世', 'ap100': '刹那试炼'}
+    # [AI-2026-12-13] 本期体力爬塔标题为「罪狱试炼」（旧名「古迹演武」），此处仅用于日志显示。
+    # 首领/百体本期名称尚未核实，暂保留；对应素材 I_CLIMB_MODE_BOSS / I_CLIMB_MODE_AP100 仍是旧期图。
+    CURRENT_CLIMB_NAMES = {'ap': '罪狱试炼', 'boss': '神晖垂世', 'ap100': '刹那试炼'}
 
     def setup_climb_pages(self, *, include_boss: bool = False):
         page_act = self.navigator.resolve_page(pages.page_act)

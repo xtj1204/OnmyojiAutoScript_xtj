@@ -6,7 +6,7 @@
     "roiBack": "225,480,110,130",
     "method": "Template matching",
     "threshold": 0.8,
-    "description": "进入古迹演武（体力）"
+    "description": "进入体力爬塔（本期罪狱试炼）"
   },
   {
     "itemName": "to_battle_boss",

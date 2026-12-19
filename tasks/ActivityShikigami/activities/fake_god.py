@@ -1,4 +1,4 @@
-"""磐长故地地图选点及门票挑战流程。"""
+"""门票爬塔流程：活动主页「牌中幻境·探索」→ 层数地图 →「探索 牌中幻境」→ 精英战斗。"""
 
 import random
 import time
@@ -14,7 +14,9 @@ def select_fakegod_target(task):
     """从当前地图识别可挑战据点，兼容地图缩放及据点位置变化。"""
     for _ in range(3):
         task.screenshot()
-        if not task.appear(ActivityShikigamiAssets.I_FG_AS_CHECK_MAIN_2):
+        # [AI-2026-12-13] 换期后地图标志改为「探索 牌中幻境」入口行，与点击目标共用同一素材，
+        # 此处的前置判断必须同步，否则识别不到地图会直接 return False 而中断流程。
+        if not task.appear(ActivityShikigamiAssets.I_FG_AS_TO_PASS):
             return False
         if pages.handle_activity_close(task):
             continue
@@ -22,7 +24,7 @@ def select_fakegod_target(task):
             task.device.click_record_clear()
             return True
         time.sleep(0.5)
-    message = '磐长故地战斗据点识别失败，停止式神活动；未确认门票耗尽'
+    message = '门票爬塔入口识别失败，停止式神活动；未确认门票耗尽'
     logger.warning(message)
     raise GamePageUnknownError(message)
 
@@ -109,13 +111,21 @@ class FakeGodAct:
         click_times = 0
         fallback = max_times is not None
         max_times = max_times or random.randint(3, 5)
+        # [AI-2026-12-13] 原来靠 I_UI_BACK_RED 判断"门票不足"，但挑战页右上角自带的粉色关闭按钮
+        # 与该全局素材相似度 0.9567（其搜索范围 680,15,579,374 正好覆盖它），点挑战后战斗加载的
+        # 那一两秒里 is_in_battle 仍是 False、标题也可能在过渡帧识别不到，于是每次都在 0.3s 内
+        # 被误判成"资源不足"直接结束（实测 22:12 / 22:16 两次均如此）。
+        # 现改为只依赖三个可靠信号：进战斗（成功）、点满 max_times 次仍未进（资源不足）、整体超时兜底。
+        # 真门票不足时游戏会弹确认框，由下方 I_UI_CONFIRM 分支处理，不会漏判。
+        deadline = time.monotonic() + 20
         while True:
             self.screenshot()
             if self.is_in_battle(False):
                 return True
             if click_times >= max_times:
                 return False if fallback else self._raise_fakegod_resource_error()
-            if self.appear(self.I_UI_BACK_RED, interval=1):
+            if time.monotonic() > deadline:
+                # 兜底超时：防止点不到挑战/战斗不加载时无限循环
                 return False if fallback else self._raise_fakegod_resource_error()
             if self.appear_then_click(self.I_UI_CONFIRM_SAMLL, interval=1) or \
                     self.appear_then_click(self.I_UI_CONFIRM, interval=1):

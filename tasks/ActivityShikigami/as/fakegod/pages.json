@@ -20,11 +20,11 @@
   {
     "itemName": "fg_to_battle_main",
     "imageName": "as_to_battle_main.png",
-    "roiFront": "814,459,108,30",
-    "roiBack": "784,435,167,80",
+    "roiFront": "242,196,50,170",
+    "roiBack": "225,180,85,205",
     "method": "Template matching",
     "threshold": 0.8,
-    "description": "进入磐长故地地图"
+    "description": "活动主页「牌中幻境」竖排入口（本期）"
   },
   {
     "itemName": "fg_to_battle_boss",
@@ -47,8 +47,8 @@
   {
     "itemName": "fg_battle_main_to_records",
     "imageName": "as_battle_main_to_records.png",
-    "roiFront": "1015,560,39,42",
-    "roiBack": "674,539,439,157",
+    "roiFront": "1006,528,39,42",
+    "roiBack": "985,510,100,90",
     "method": "Template matching",
     "threshold": 0.8,
     "description": "进入式神录"
@@ -60,7 +60,7 @@
     "roiBack": "573,0,175,60",
     "method": "Template matching",
     "threshold": 0.8,
-    "description": "磐长故地地图标志"
+    "description": "旧地图标志（本期已弃用）"
   },
   {
     "itemName": "fg_as_open_eye",
@@ -92,11 +92,11 @@
   {
     "itemName": "fg_as_to_pass",
     "imageName": "as_as_to_pass.png",
-    "roiFront": "665,415,15,32",
-    "roiBack": "0,60,1150,600",
-    "method": "Multi-scale template matching",
-    "threshold": 0.78,
-    "description": "地图据点的战斗文字（避开头像及光效）"
+    "roiFront": "30,116,238,30",
+    "roiBack": "5,95,320,55",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "地图「探索 牌中幻境」入口行（不含剩余次数）"
   },
   {
     "itemName": "fg_to_battle_ap",
@@ -114,7 +114,7 @@
     "roiBack": "65,140,220,50",
     "method": "Template matching",
     "threshold": 0.8,
-    "description": "磐长故地左侧进入古迹演武（体力）"
+    "description": "地图左侧进入体力爬塔（本期罪狱试炼）"
   },
   {
     "itemName": "fg_map_to_ap100",
@@ -123,6 +123,6 @@
     "roiBack": "65,235,220,50",
     "method": "Template matching",
     "threshold": 0.8,
-    "description": "磐长故地左侧进入刹那试炼（百体）"
+    "description": "地图左侧进入百体爬塔（刹那试炼）"
   }
 ]

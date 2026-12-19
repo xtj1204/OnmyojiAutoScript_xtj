@@ -159,7 +159,7 @@ page_act.add_enter_failure_hooks(
 page_act.connect(page_main, GlobalGameAssets.I_UI_BACK_YELLOW, key='activity->main')
 page_main.connect(page_act, ActivityShikigamiAssets.I_MAIN_GOTO_ACT, key='main->activity')
 
-# 古迹演武和刹那试炼支持活动主页入口及磐长故地地图左侧入口。
+# 体力爬塔（本期罪狱试炼）和百体爬塔支持活动主页入口及地图左侧入口。
 page_climb_ap = Page(ActivityShikigamiAssets.I_CLIMB_MODE_AP, priority=75)
 page_climb_ap.connect(page_act, GlobalGameAssets.I_UI_BACK_YELLOW, key='climb_ap->activity')
 
@@ -171,8 +171,11 @@ page_climb_ap100.connect(page_act, GlobalGameAssets.I_UI_BACK_YELLOW, key='climb
 page_climb_boss = Page(ActivityShikigamiAssets.I_CLIMB_MODE_BOSS, priority=75, register=False)
 page_climb_boss.connect(page_act, GlobalGameAssets.I_UI_BACK_YELLOW, key='climb_boss->activity')
 
-# 磐长故地先选择地图据点，再进入门票挑战页面。
-page_fakegod_map = Page(ActivityShikigamiAssets.I_FG_AS_CHECK_MAIN_2, priority=75)
+# 门票爬塔：从活动主页「牌中幻境·探索」进入层数地图，再点左侧「探索 牌中幻境」进入挑战页。
+# [AI-2026-12-13] 换期后地图标志（I_FG_AS_CHECK_MAIN_2「磐长故地地图」）仅 0.1613。
+# 地图页独有的稳定元素是左侧「探索 牌中幻境」入口行，故复用该素材做页面识别，
+# 与点击目标共用同一个 RuleImage（一个素材两用，也不会与活动主页混淆）。
+page_fakegod_map = Page(ActivityShikigamiAssets.I_FG_AS_TO_PASS, priority=75)
 page_fakegod_map.add_enter_success_hooks(handle_activity_close)
 page_fakegod_map.connect(page_act, GlobalGameAssets.I_UI_BACK_CIRCLE, key='fakegod_map->activity')
 page_fakegod_map.connect(page_climb_ap, ActivityShikigamiAssets.I_FG_MAP_TO_AP, key='fakegod_map->climb_ap')
