@@ -118,7 +118,10 @@ class GeneralBattleAssets:
 	# 退出确认 
 	I_EXIT_ENSURE = RuleImage(roi_front=(664,408,180,64), roi_back=(640,380,230,110), threshold=0.9, method="Template matching", file="./tasks/Component/GeneralBattle/gb/gb_exit_ensure.png")
 	# 确认退出战斗弹窗标题
-	I_EXIT_DIALOG = RuleImage(roi_front=(538,301,208,31), roi_back=(505,275,280,85), threshold=0.9, method="Template matching", file="./tasks/Component/GeneralBattle/gb/gb_exit_dialog.png")
+	# [AI-2026-12-19] 阴界之门退出确认弹窗文案改为「退出后根据当前消灭数立即结算奖励，但今日将无法再参与阴界之门，确定吗？」，
+	# 旧素材「确认退出战斗吗？」(208x31) 在报错截图上仅 0.345 不命中，导致 exit_battle 的 dialog_visible=False
+	# 即使 I_EXIT_ENSURE 命中 1.000 也不点确定 -> 5 秒 GameStuckError。按实机帧重裁第一行文字 (439,271,403,31)。
+	I_EXIT_DIALOG = RuleImage(roi_front=(439,271,403,31), roi_back=(419,250,443,72), threshold=0.9, method="Template matching", file="./tasks/Component/GeneralBattle/gb/gb_exit_dialog.png")
 	# 左上角好友图标 
 	I_FRIENDS = RuleImage(roi_front=(89,14,36,36), roi_back=(89,14,36,36), threshold=0.8, method="Template matching", file="./tasks/Component/GeneralBattle/gb/gb_friends.png")
 	# 结算时的统计图标 

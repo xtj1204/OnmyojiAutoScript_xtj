@@ -112,8 +112,8 @@
   {
     "itemName": "exit_dialog",
     "imageName": "gb_exit_dialog.png",
-    "roiFront": "538,301,208,31",
-    "roiBack": "505,275,280,85",
+    "roiFront": "439,271,403,31",
+    "roiBack": "419,250,443,72",
     "method": "Template matching",
     "threshold": 0.9,
     "description": "确认退出战斗弹窗标题"
