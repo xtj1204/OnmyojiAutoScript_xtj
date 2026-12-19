@@ -4,6 +4,7 @@
 from module.base.timer import Timer
 from module.exception import RequestHumanTakeover, GameTooManyClickError, GameStuckError
 from module.logger import logger
+from time import sleep
 from tasks.GameUi.assets import GameUiAssets
 from tasks.GameUi.chess_battle import ChessBattleNavigationMixin
 from tasks.Restart.assets import RestartAssets
@@ -123,11 +124,20 @@ class LoginService(
                 logger.info('Close yellow close')
                 continue
             if self.appear_then_click(self.I_LOGIN_LOGIN_GOTO_BIND_PHONE):
+                # [AI-2026-12-19] 点完「取消」复核弹窗确实消失再退出；原逻辑匹配即点一次并 break，
+                # 随机落点压到按钮上边框（实测 538,471 vs 按钮 y471-533）点了没关掉也当已关闭，
+                # 弹窗遮挡后页面识别全 None -> GamePageUnknownError/GameStuckError。
+                bind_timer = Timer(5).start()
                 while 1:
                     self.screenshot()
+                    if not self.appear(self.I_LOGIN_LOGIN_CANCEL_BIND_PHONE):
+                        break
+                    if bind_timer.reached():
+                        logger.warning('Close bind phone timeout: dialog still visible after 5s')
+                        break
                     if self.appear_then_click(self.I_LOGIN_LOGIN_CANCEL_BIND_PHONE):
                         logger.info("Close bind phone")
-                        break
+                    sleep(0.6)
                 continue
             from tasks.Component.GeneralInvite.assets import GeneralInviteAssets as gia
             if self.appear_then_click(gia.I_I_REJECT, interval=0.8):
