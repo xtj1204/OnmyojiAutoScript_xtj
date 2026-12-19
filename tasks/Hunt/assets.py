@@ -38,5 +38,10 @@ class HuntAssets:
 	I_NW_CHALLAGE = RuleImage(roi_front=(306,590,171,63), roi_back=(306,590,171,63), threshold=0.8, method="Template matching", file="./tasks/Hunt/netherworld/netherworld_nw_challage.png")
 	# 今日已挑战 
 	I_NW_DONE = RuleImage(roi_front=(308,600,156,41), roi_back=(308,600,156,41), threshold=0.9, method="Template matching", file="./tasks/Hunt/netherworld/netherworld_nw_done.png")
+	# 阴界之门退出确认弹窗标题
+	# [AI-2026-12-19] 阴界之门退出确认文案「退出后根据当前消灭数立即结算奖励，但今日将无法再参与阴界之门，确定吗？」
+	# 与通用「确认退出战斗吗？」不同（旧通用素材在此画面仅 0.3450）；本素材仅 Hunt 任务阴界之门战斗使用，
+	# 通过 netherworld() 中临时覆盖 self.I_EXIT_DIALOG 生效，不修改通用 exit_battle 与其他任务。
+	I_NW_EXIT_DIALOG = RuleImage(roi_front=(439,271,403,31), roi_back=(419,250,443,72), threshold=0.9, method="Template matching", file="./tasks/Hunt/netherworld/netherworld_nw_exit_dialog.png")
 
 

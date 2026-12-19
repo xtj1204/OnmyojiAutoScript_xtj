@@ -144,11 +144,18 @@ class ScriptTask(GameUi, GeneralBattle, GeneralInvite, SwitchSoul, HuntAssets):
                 self.ui_click_until_disappear(self.I_UI_BACK_RED)
                 return
         logger.info('Start battle')
-        self.run_general_battle(
-            self.config.hunt.netherworld_battle_config,
-            battle_key="hunt_netherworld",
-            exit_matcher=page_hunt,
-        )
+        # [AI-2026-12-19] 阴界之门退出确认文案与通用「确认退出战斗吗？」不同（多行，含阴界之门），
+        # 仅在阴界之门这一场战斗中临时把 self.I_EXIT_DIALOG 覆盖为阴界之门专属素材，
+        # exit_battle() 通用逻辑不改，麒麟战斗及其他任务仍用通用素材；退出后还原。
+        self.I_EXIT_DIALOG = self.I_NW_EXIT_DIALOG
+        try:
+            self.run_general_battle(
+                self.config.hunt.netherworld_battle_config,
+                battle_key="hunt_netherworld",
+                exit_matcher=page_hunt,
+            )
+        finally:
+            self.__dict__.pop('I_EXIT_DIALOG', None)
 
 
 if __name__ == '__main__':

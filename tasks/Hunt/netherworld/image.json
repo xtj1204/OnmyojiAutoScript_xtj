@@ -25,5 +25,14 @@
     "method": "Template matching",
     "threshold": 0.9,
     "description": "今日已挑战"
+  },
+  {
+    "itemName": "nw_exit_dialog",
+    "imageName": "netherworld_nw_exit_dialog.png",
+    "roiFront": "439,271,403,31",
+    "roiBack": "419,250,443,72",
+    "method": "Template matching",
+    "threshold": 0.9,
+    "description": "阴界之门退出确认弹窗标题"
   }
 ]
